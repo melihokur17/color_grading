@@ -5,7 +5,7 @@
 const STORE = 'app-shell';
 
 const SHELL = ['/', '/video', '/style.css', '/manifest.webmanifest', '/icon.svg',
-  ...['main', 'api', 'notice', 'renderer', 'history', 'files', 'film', 'save', 'slider', 'lut', 'suggestions', 'examples', 'recipe', 'stage', 'looks', 'batch', 'util', 'media', 'player', 'export'].map((a) => `/js/${a}.js`)];
+  ...['main', 'api', 'notice', 'renderer', 'history', 'files', 'film', 'save', 'slider', 'lut', 'suggestions', 'examples', 'recipe', 'stage', 'looks', 'batch', 'util', 'media', 'player', 'export', 'where'].map((a) => `/js/${a}.js`)];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

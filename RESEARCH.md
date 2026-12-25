@@ -126,8 +126,19 @@ The scores in papers cannot be trusted: on the same test set, SA-LUT got 25.3 in
 - **Closed to commercial use:** SA-LUT (S-Lab), Hist2Style (Adobe Research, academic research only). They will not enter the system.
 - **Code cannot be used:** GradeStudio (all rights reserved).
 
+## The browser version
+
+The engine was written a second time in JavaScript, with a small WebAssembly part for the face finder, so that it runs on a phone. Compared with the Python engine on 7 real photos:
+
+- The color tables differ by 0.00/255 on average, and the same faces are found.
+- The saved photos differ by 0.33/255 on average. That is the random fine noise that both versions add against color bands.
+- 180 of 180 typed wishes give the same settings.
+
+On this laptop, in Chrome: adding a 13 megapixel photo takes 1.0 second, a new setting 0.02 seconds, saving at full size 1.7 seconds. The steps were tried in Chrome, Firefox and WebKit (the engine of Safari), on a computer with the screen size of a phone, **not yet on a real phone**.
+
 ## Running it again
 
 - Ready-made methods and deviation: `.venv/bin/python experiments/benchmark.py` (about 2 minutes), then `experiments/analysis.py`, `experiments/multi_ref2.py`, `experiments/show.py`.
 - Exam of the model: `experiments/exam.py`. Pages of the blind test: `experiments/blind_test.py`.
+- Browser version: `browser/build.py`, then `browser/test/page.mjs`. Same numbers as Python: `browser/test/dump.py`, then `browser/test/compare.mjs`.
 - Training: `experiments/train.py` (look), `experiments/light_train.py` (light). The look model was trained in two rounds: `NAME=own1 STEPS=32000`, then `NAME=own2 WARMUP=own1.pt STEPS=18000 LR=1e-3`. The first round had fewer random looks and no film imitation.

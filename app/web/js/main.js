@@ -13,6 +13,7 @@ import { Suggestions } from './suggestions.js';
 import { ExamplePanel } from './examples.js';
 import { same, STRENGTH, FINE_SETTINGS, QUICK_REQUESTS, LEVELS, levelOf, lutKey, DEFAULT } from './recipe.js';
 import { loadImage, Stage } from './stage.js';
+import { inBrowser } from './where.js';
 import { sortLooks, LookDialog, LookStrip } from './looks.js';
 import { Batch } from './batch.js';
 
@@ -488,8 +489,8 @@ function watchConnection() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') update(); });
   const warning = $('#warning');
   const write = (text) => { warning.textContent = text; warning.hidden = !text; };
-  connection.addEventListener('down', () => write('The app seems to be closed. It reconnects by itself when it is started on the computer.'));
-  connection.addEventListener('starting', () => write('The app is getting ready, it starts in a moment.'));
+  connection.addEventListener('down', () => write(inBrowser ? 'The app could not be loaded. It tries again by itself, check your internet connection.' : 'The app seems to be closed. It reconnects by itself when it is started on the computer.'));
+  connection.addEventListener('starting', () => write(inBrowser ? 'Getting ready. The first time this downloads about 12 MB.' : 'The app is getting ready, it starts in a moment.'));
   connection.addEventListener('up', () => {
     write('');
     if (!ready) return loadData();

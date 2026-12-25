@@ -1,0 +1,41 @@
+# Builds the browser version and publishes it at https://melihokur17.github.io/color_grading/
+# While the repo is private it only builds, and only when started by hand: free accounts have no Pages for private repos.
+name: Browser version
+on:
+  push:
+    branches: [main]
+    paths: [app/web/**, app/presets/**, browser/**, models/**, LICENSE*, .github/workflows/pages.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: pages
+jobs:
+  build:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install numpy pillow
+      - run: python browser/build.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: browser/site
+  publish:
+    needs: build
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

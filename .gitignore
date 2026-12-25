@@ -12,10 +12,12 @@
 !/start.bat
 !/engine/
 !/app/
+!/browser/
 !/docs/
 !/experiments/
 !/models/
 /app/data/
+/browser/site/
 /experiments/results/
 /models/*
 !/models/look.pt

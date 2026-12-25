@@ -1,3 +1,5 @@
+import { inBrowser } from './where.js';
+
 const EXTENSIONS = /\.(jpe?g|png|webp|heic|heif|avif|tiff?|bmp|gif)$/i;
 
 const VIDEO_EXTENSIONS = /\.(mp4|mov|m4v|mkv|webm|avi|3gp|3g2|mts|m2ts|mpe?g|wmv|flv|ogv)$/i;
@@ -13,7 +15,7 @@ function split(files, fits, belongs, word, formats) {
   const skipped = all.filter((d) => !fits(d));
   if (!skipped.length) return { suitable, warning: null, other: false };
   const one = skipped.length === 1;
-  const other = skipped.every(belongs);
+  const other = !inBrowser && skipped.every(belongs); // the browser version has no Videos screen
   const [wrong, screen] = word === 'photo' ? ['video', 'Videos'] : ['photo', 'Photos'];
   const warning = other
     ? (one ? `“${skipped[0].name}” is a ${wrong}. Add it on the ${screen} screen.` : `${skipped.length} files are ${wrong}s. Add them on the ${screen} screen.`)

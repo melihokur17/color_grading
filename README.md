@@ -20,14 +20,27 @@
 *Same photo, two moods. Each look was learned from the one example next to it. Example photos: [Tiago Aguiar and Mick D Kirkov](LICENSES.md), CC0.*
 
 - **You don't need to know editing.** Pick one of three suggestions, or just write "a bit warmer".
-- **Your photos and videos stay with you.** Everything runs on your own computer. After the installation it works without internet.
+- **Your photos and videos stay with you.** Everything runs on your own phone or computer, nothing is uploaded. After the first time it works without internet.
 - **The photo is never redrawn.** Only the light and the colors change, and your original file is not touched.
 
 ![The app: the example on the left, before and after in the middle, three suggestions on the right, looks at the bottom](docs/app.webp)
 
 *The same example in the app.*
 
-## Install and open
+## Use it in your browser, on a phone or a computer
+
+**[Open Color Grading](https://melihokur17.github.io/color_grading/)**. There is nothing to install and no account.
+
+To use it like an app:
+
+- **iPhone:** open the link in Safari, press Share, then **Add to Home Screen**. Do this before you add photos: the app on the home screen keeps its own list, and Safari can clear the list of a page you have not opened for a week.
+- **Android:** open the link in Chrome, press the menu, then **Add to Home screen**.
+
+The first visit downloads about 12 MB. After that it opens without internet. Your photos and looks are kept only in that browser. The colors are the same as in the installed app.
+
+It needs a browser from 2023 or later (iOS 16.4). This version is for photos. For videos, install the app on a computer:
+
+## Install it on a computer
 
 1. Press the green **Code** button on this page, then **Download ZIP**. Unpack the file into a folder.
 2. Start the app:
@@ -38,7 +51,7 @@ The first start installs what the app needs into the same folder. Depending on y
 
 The app opens in your browser at `http://127.0.0.1:8130`. To close it, close the black window. To remove it, delete the folder.
 
-It does not run on Macs with an Intel processor (before 2020).
+It cannot be installed on Macs with an Intel processor (before 2020). The browser version works there.
 
 ## Use it
 
@@ -75,7 +88,9 @@ Good to know:
 
 ![The same photo of Zurich in all 12 built-in looks](docs/looks.webp)
 
-## Open it on your phone (optional)
+## Open the installed app on your phone (optional)
+
+You only need this for videos. For photos the [browser version](https://melihokur17.github.io/color_grading/) is easier.
 
 Your computer and your phone must be signed in to the same [Tailscale](https://tailscale.com) account. Run this once on the computer, then restart the app:
 
@@ -97,6 +112,7 @@ The models are small: the light and look models were trained on a laptop, withou
 |---|---|
 | `app/` | Server, interface, built-in looks. The photos and videos you add stay in `app/data/` |
 | `engine/` | Light correction, learning a look, saving at full size |
+| `browser/` | The version for the browser: the same engine written again in JavaScript, and what puts the page together |
 | `models/` | The trained models |
 | `experiments/` | Training, measurements and tests. The training data is not in the repo |
 
