@@ -23,7 +23,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url), scope = new URL(self.registration.scope);
   if (e.request.method !== 'GET' || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   e.respondWith((async () => {
-    const stored = await (await caches.open(NAME)).match(e.request.mode === 'navigate' ? './' : e.request);
+    const stored = await (await caches.open(NAME)).match(e.request.mode === 'navigate' && url.pathname === scope.pathname ? './' : e.request);
     return stored ?? fetch(e.request);
   })());
 });

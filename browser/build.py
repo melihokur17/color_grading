@@ -31,7 +31,7 @@ def build(site):
     for p in S.glob('*.js'):
         if p.name not in OWN | {'sw.js'}: shutil.copy(p, site/'engine')
     h = (W/'index.html').read_text(encoding='utf-8'); nav = re.search(r'      <nav class="screens".*?</nav>\n', h, re.S)[0]
-    h = replace(h, (nav, ''), ('<p class="small with-mouse">You can also drag and drop or paste.</p>', '<p class="small with-mouse">You can also drag and drop or paste.</p>\n      <p class="small">Your photos stay on this device. Nothing is uploaded. <a style="color: inherit" href="https://github.com/melihokur17/color_grading">Source and licenses</a></p>'), ('accept="image/*,video/*,.mkv"', 'accept="image/*,video/*"')); (site/'index.html').write_text(h, encoding='utf-8')
+    h = replace(h, (nav, ''), ('<p class="small with-mouse">You can also drag and drop or paste.</p>', '<p class="small with-mouse">You can also drag and drop or paste.</p>\n      <p class="small">Your photos stay on this device. Nothing is uploaded. <a style="color: inherit" href="licenses.txt">Licenses</a></p>'), ('accept="image/*,video/*,.mkv"', 'accept="image/*,video/*"')); (site/'index.html').write_text(h, encoding='utf-8')
     (site/'licenses.txt').write_text('\n\n'.join((K/f).read_text(encoding='utf-8') for f in ('LICENSE', 'LICENSES.md')), encoding='utf-8')
     m = json.loads((W/'manifest.webmanifest').read_text(encoding='utf-8')); m.update(id='./', start_url='./', scope='./'); (site/'manifest.webmanifest').write_text(json.dumps(m, indent=2), encoding='utf-8')
     L = sorted((json.loads(p.read_text(encoding='utf-8')) for p in (K/'app'/'presets').glob('*/info.json')), key=lambda b: b['order'])
