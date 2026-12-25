@@ -8,12 +8,16 @@
     <th width="74%">2. Your photo, before and after</th>
   </tr>
   <tr>
-    <td><img src="docs/example.webp" width="100%" alt="The example photo: a golden sunset over a hillside town"></td>
-    <td><img src="docs/before-after.webp" width="100%" alt="Sliding before and after view of a photo of Zurich"></td>
+    <td><img src="docs/example.webp" width="100%" alt="First example photo: a golden sunset over a hillside town"></td>
+    <td><img src="docs/before-after.webp" width="100%" alt="Sliding before and after view of a photo of Zurich, which turns golden"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/example-2.webp" width="100%" alt="Second example photo: the towers of the Grossmünster in Zurich in evening light, under a violet sky"></td>
+    <td><img src="docs/before-after-2.webp" width="100%" alt="The same photo of Zurich, which now turns violet"></td>
   </tr>
 </table>
 
-*The look was learned from this one example. The example photo: [Tiago Aguiar](LICENSES.md), CC0.*
+*Same photo, two moods. Each look was learned from the one example next to it. Example photos: [Tiago Aguiar and Mick D Kirkov](LICENSES.md), CC0.*
 
 - **You don't need to know editing.** Pick one of three suggestions, or just write "a bit warmer".
 - **Your photos and videos stay with you.** Everything runs on your own computer. After the installation it works without internet.
@@ -83,13 +87,7 @@ When the app starts it prints the address for your phone. That address only work
 
 ## How does it work?
 
-| Step | What runs? | In | Out |
-|---|---|---|---|
-| 1 | Light model (CNN) | Your photo | 7 numbers for the light |
-| 2 | Math | Your photo + the 7 numbers | Photo with corrected light |
-| 3 | Face finder (CNN) | Your photo | Where the faces are, and from that the skin color |
-| 4 | Look model (CNN) | The example photos | 96 numbers, and from those a color table (LUT) |
-| 5 | Math | Corrected photo + color table that protects the skin | The result |
+![Diagram. Once for each look: the look model turns the example photos into a color table that says which color becomes which. For every photo: the light model corrects the light, then the color table is applied while skin stays natural.](docs/how-it-works.webp)
 
 For a video the app looks at 6 frames, finds one light setting that suits all of them, and applies one color table to every frame.
 
