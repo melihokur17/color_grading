@@ -1,0 +1,25 @@
+# First everything is out, then only what is needed comes in, so that no photo gets in by accident.
+/*
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/README.md
+!/RESEARCH.md
+!/LICENSE
+!/LICENSES.md
+!/requirements.txt
+!/start.sh
+!/start.bat
+!/engine/
+!/app/
+!/docs/
+!/experiments/
+!/models/
+/app/data/
+/experiments/results/
+/models/*
+!/models/look.pt
+!/models/light.pt
+!/models/yunet.onnx
+__pycache__/
+*.log

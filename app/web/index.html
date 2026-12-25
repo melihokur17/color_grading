@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Color Grading</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="description" content="Gives your photo the mood of photos you like.">
+<meta name="theme-color" content="#242424">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div id="app" data-screen="loading">
+
+  <header class="top">
+    <div class="top-left">
+      <nav class="screens" aria-label="Screens">
+        <a href="/" data-icon="photo" title="Photos"><span>Photos</span></a>
+        <a href="/video" data-icon="film" title="Videos (beta)"><span>Videos <small>beta</small></span></a>
+      </nav>
+      <button type="button" class="plain" id="add-photo"><span class="wide" data-video="Add video">Add photo</span><span class="narrow">Add</span></button>
+    </div>
+    <div class="top-right" role="toolbar" aria-label="Editing">
+      <button type="button" id="compare" aria-pressed="false" aria-label="Before and after side by side" title="Before and after. The ← and → keys jump to one side."><span class="wide">Before / after</span></button>
+      <button type="button" class="round" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled></button>
+      <button type="button" class="round" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled></button>
+      <button type="button" class="primary" id="save" disabled>Save</button>
+    </div>
+  </header>
+
+  <p class="warning" id="warning" role="status" hidden></p>
+
+  <aside class="example-panel" id="example-panel" aria-label="Example photos of the look"></aside>
+
+  <nav class="film" id="film" aria-label="Your photos" hidden>
+    <div class="film-strip" id="film-strip"></div>
+    <button type="button" class="secondary" id="apply-all">Apply to all</button>
+  </nav>
+
+  <main class="stage" id="stage" aria-busy="false">
+    <div class="frame" id="frame">
+      <canvas id="canvas" role="img" aria-label="Your photo"></canvas>
+      <img id="pending" alt="">
+      <video id="clip" playsinline loop preload="auto" tabindex="-1" aria-hidden="true"></video>
+      <span class="label left">Before</span>
+      <span class="label right">After</span>
+      <div class="line" id="line" role="slider" tabindex="0" aria-label="Line between before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+    </div>
+    <p class="stage-note" id="stage-note" role="status" hidden></p>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <div class="notice" id="notice" role="status" aria-live="polite"></div>
+    <div class="empty" id="empty">
+      <h1 data-video="Add your video, pick&nbsp;a&nbsp;mood.">Add your photo, pick&nbsp;a&nbsp;mood.</h1>
+      <p data-video="The app sets the light and the color of the whole video. Your original does not change.">The app sets the light and the color. Your original photo does not change.</p>
+      <button type="button" class="primary large" id="pick-photo" data-video="Choose video">Choose photo</button>
+      <p class="small with-mouse">You can also drag and drop or paste.</p>
+      <button type="button" class="link" id="empty-look" data-video="First create a look from photos or a video you like">First create a look from photos you like</button>
+    </div>
+    <div class="drop" id="drop" aria-hidden="true"><span data-video="Drop your video here">Drop your photo here</span></div>
+  </main>
+
+  <div class="player" id="player" role="group" aria-label="Playback" hidden></div>
+
+  <section class="looks" aria-label="Looks">
+    <div class="look-strip" id="look-strip"></div>
+  </section>
+
+  <section class="settings" id="settings" aria-label="View">
+    <div class="suggestions" id="suggestions" role="radiogroup" aria-label="Suggestions"></div>
+    <div id="strength-slot"></div>
+    <div class="request">
+      <div class="quick-requests" id="quick-requests" role="group" aria-label="Quick requests"></div>
+      <form class="request-box" id="request-box">
+        <input id="text" type="text" aria-label="What should change?" placeholder="What should change?" autocomplete="off" enterkeyhint="send" maxlength="200">
+        <button type="submit" class="round" aria-label="Send" disabled></button>
+      </form>
+    </div>
+    <div class="fine-head">
+      <button type="button" class="plain" id="fine-button" aria-expanded="false" aria-controls="fine">Fine tuning</button>
+      <button type="button" class="plain" id="reset" disabled>Reset</button>
+    </div>
+    <div class="fine" id="fine" hidden></div>
+    <button type="button" class="link" id="remove-photo">Remove this photo from the list</button>
+  </section>
+</div>
+
+<dialog class="dialog" id="look-dialog" aria-labelledby="look-title"></dialog>
+<dialog class="dialog narrow" id="batch-dialog" aria-labelledby="batch-title"></dialog>
+<dialog class="example-large" id="example-large" aria-label="Example photo"></dialog>
+<input type="file" id="photo-file" accept="image/*" multiple hidden>
+<input type="file" id="example-file" accept="image/*,video/*,.mkv" multiple hidden>
+<noscript>This app needs JavaScript.</noscript>
+</body>
+</html>

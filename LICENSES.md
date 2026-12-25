@@ -1,0 +1,43 @@
+# Sources and licenses
+
+The code, the look model, the light model and the 12 built-in looks were made in this project and are under the [MIT license](LICENSE).
+
+## Inside the repo, made by others
+
+| What | Source | License |
+|---|---|---|
+| Face finder `models/yunet.onnx` | [OpenCV Zoo, YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), Copyright (c) 2020 Shiqi Yu | MIT, the same text as in [LICENSE](LICENSE) |
+| Cover photo of the built-in looks (`app/presets/*/cover.jpg`), cropped and recolored | [Folsom Farm](https://commons.wikimedia.org/wiki/File:Folsom_Farm_(32814387960).jpg), Bureau of Land Management Oregon and Washington | Public domain |
+| Example photo in the README (`docs/example.webp`, also visible in `docs/app.webp`), cropped | [Madeira Island rooftop](https://commons.wikimedia.org/wiki/File:Madeira_Island_rooftop_at_sunrise-or-sunset_(Unsplash).jpg), Tiago Aguiar | CC0 |
+
+The photo of Zurich in `docs/` belongs to the author of this project. It is shown here as an example and is not under the MIT license.
+
+## Downloaded by the installation, not in the repo
+
+| What | License |
+|---|---|
+| [ffmpeg](https://ffmpeg.org), opens and writes the videos. It comes with [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) (BSD 2) and runs as a separate program | GPL |
+| [PyTorch](https://pytorch.org) | Apache 2.0, BSD 3 and others |
+| [NumPy](https://numpy.org), [Starlette](https://www.starlette.io), [Uvicorn](https://www.uvicorn.org), [pillow-heif](https://github.com/bigcat88/pillow_heif) | BSD 3 |
+| [OpenCV](https://opencv.org), [python-multipart](https://github.com/Kludex/python-multipart) | Apache 2.0 |
+| [Pillow](https://python-pillow.github.io) | MIT-CMU |
+
+## Training
+
+| What | Source | License |
+|---|---|---|
+| Ordinary photos | [Open Images](https://storage.googleapis.com/openimages/web/index.html), only photos marked CC BY 2.0. The photos are not in the repo | CC BY 2.0 |
+| Looks | Random formulas written in this project (`experiments/look_data.py`) | MIT |
+
+No look, filter or preset made by anybody else was used for training. No personal photos either.
+
+## Only for measuring
+
+These were used to test the models. Nothing of them is in the repo or in the trained models.
+
+| What | Source | License |
+|---|---|---|
+| Expert looks | [PST50](https://huggingface.co/datasets/zrgong/PST50) | CC BY 4.0 |
+| Film looks | [RawTherapee Film Simulation](https://rawpedia.rawtherapee.com/Film_Simulation) | CC BY-SA 4.0 |
+| Archive looks | [G'MIC color presets](https://gmic.eu/color_presets/) | Collected from different makers |
+| Method for comparison | CanonCGT | Apache 2.0 |

@@ -1,0 +1,25 @@
+# Tries the installation from scratch on Windows, Mac and Linux. Started by hand only: Actions > Install > Run workflow
+name: Install
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: Phötos ćñ # non-English letters and a space on purpose
+      - name: Start and try
+        shell: bash
+        run: |
+          cd "Phötos ćñ"
+          if [ "$RUNNER_OS" = Windows ]; then cmd //c start.bat & PY=.venv/Scripts/python.exe; else sh start.sh & PY=.venv/bin/python; fi
+          for i in $(seq 120); do curl -sf http://127.0.0.1:8130/api/status && break; sleep 5; done
+          curl -sf http://127.0.0.1:8130/api/status
+          PYTHONUTF8=1 "$PY" experiments/smoke.py

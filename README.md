@@ -1,0 +1,115 @@
+# Color Grading
+
+**Show it a few photos you like. It gives your own photo the same mood.** Videos work too (beta).
+
+<table>
+  <tr>
+    <th width="26%">1. The example</th>
+    <th width="74%">2. Your photo, before and after</th>
+  </tr>
+  <tr>
+    <td><img src="docs/example.webp" width="100%" alt="The example photo: a golden sunset over a hillside town"></td>
+    <td><img src="docs/before-after.webp" width="100%" alt="Sliding before and after view of a photo of Zurich"></td>
+  </tr>
+</table>
+
+*The look was learned from this one example. The example photo: [Tiago Aguiar](LICENSES.md), CC0.*
+
+- **You don't need to know editing.** Pick one of three suggestions, or just write "a bit warmer".
+- **Your photos and videos stay with you.** Everything runs on your own computer. After the installation it works without internet.
+- **The photo is never redrawn.** Only the light and the colors change, and your original file is not touched.
+
+![The app: the example on the left, before and after in the middle, three suggestions on the right, looks at the bottom](docs/app.webp)
+
+*The same example in the app.*
+
+## Install and open
+
+1. Press the green **Code** button on this page, then **Download ZIP**. Unpack the file into a folder.
+2. Start the app:
+   - **Windows:** double-click `start.bat`. If you see "Windows protected your PC", press **More info**, then **Run anyway**.
+   - **Mac and Linux:** open the terminal, type `sh ` (with the space), drag the `start.sh` file into the window and press Enter.
+
+The first start installs what the app needs into the same folder. Depending on your internet speed it can take up to 10 minutes, and it needs about 1.5 GB. After that it opens much faster.
+
+The app opens in your browser at `http://127.0.0.1:8130`. To close it, close the black window. To remove it, delete the folder.
+
+It does not run on Macs with an Intel processor (before 2020).
+
+## Use it
+
+1. **Add a photo.** Its light is corrected automatically.
+2. **Pick a look.** There are 12 built-in looks. For your own, press "New look" and add 3-5 examples with the same mood, for example by dragging them in.
+3. **Pick one of the three suggestions.** If you like, write what should change, for example "a bit warmer" or "faces are too dark". The dots on a button show how many of its 4 steps are used.
+4. **Compare.** Press "Before / after" and drag the line, or jump to one side with the ← and → keys.
+5. **Save.** You get a new full-size JPEG. "Apply to all" gives all your photos the same setting.
+
+For a good result:
+
+- The examples should share one mood. If one is a blue night and one is a yellow desert, the result ends up in between.
+- One example works, but 3-5 are clearly better.
+- Screenshots are fine, the edges are cut off automatically.
+
+## Videos (beta)
+
+> This part is new and has only been tried with a small number of videos. Your own file is never changed. If something looks wrong, please [tell us](https://github.com/melihokur17/color_grading/issues).
+
+Press **Videos** at the top left. It works like the photo screen, and both screens share the same looks.
+
+1. **Add your video.** You can pick the colors right away. To play it, the app first makes a small copy, which can take about as long as the video itself.
+2. **Pick a look, or make one from a video you like.** Press "New look" and add that video: the app takes up to 8 pictures from it. Remove the ones that do not have the mood you want.
+3. **Save.** You get a new MP4 in the original size, with its sound. You can keep working while it is being saved.
+
+Good to know:
+
+- The whole video gets one setting, so the colors never flicker. If it has very different scenes, cut it into pieces first.
+- Saving one minute of video (30 frames per second) takes about 1-2 minutes in Full HD and about 5 minutes in 4K on a laptop.
+- The app keeps its own copy of your video, up to 8 GB each. "Remove this video from the list" deletes that copy and frees the space. Your own file stays.
+- HDR videos from new phones are saved in normal range (SDR).
+
+## The 12 built-in looks
+
+![The same photo of Zurich in all 12 built-in looks](docs/looks.webp)
+
+## Open it on your phone (optional)
+
+Your computer and your phone must be signed in to the same [Tailscale](https://tailscale.com) account. Run this once on the computer, then restart the app:
+
+```sh
+sudo tailscale serve --bg --https=8450 http://127.0.0.1:8130
+```
+
+When the app starts it prints the address for your phone. That address only works on your own devices.
+
+## How does it work?
+
+| Step | What runs? | In | Out |
+|---|---|---|---|
+| 1 | Light model (CNN) | Your photo | 7 numbers for the light |
+| 2 | Math | Your photo + the 7 numbers | Photo with corrected light |
+| 3 | Face finder (CNN) | Your photo | Where the faces are, and from that the skin color |
+| 4 | Look model (CNN) | The example photos | 96 numbers, and from those a color table (LUT) |
+| 5 | Math | Corrected photo + color table that protects the skin | The result |
+
+For a video the app looks at 6 frames, finds one light setting that suits all of them, and applies one color table to every frame.
+
+The models are small: the light and look models were trained on a laptop, without a graphics card.
+
+| Folder | What is inside |
+|---|---|
+| `app/` | Server, interface, built-in looks. The photos and videos you add stay in `app/data/` |
+| `engine/` | Light correction, learning a look, saving at full size |
+| `models/` | The trained models |
+| `experiments/` | Training, measurements and tests. The training data is not in the repo |
+
+To check the installation: `.venv/bin/python experiments/smoke.py` (on Windows `.venv\Scripts\python experiments\smoke.py`).
+
+Measurements, and how it compares to other open projects: [RESEARCH.md](RESEARCH.md)
+
+## Something is wrong, or you have an idea?
+
+Open an [issue](https://github.com/melihokur17/color_grading/issues). Please do not attach photos you do not want everyone to see.
+
+## License
+
+The code and the trained models are free to use under the [MIT license](LICENSE). The photos and the parts made by others are listed in [LICENSES.md](LICENSES.md).
