@@ -2,6 +2,8 @@
 
 **Show it a few photos you like. It gives your own photo the same mood.** Videos work too (beta).
 
+**[Try it now in your browser](https://melihokur17.github.io/color_grading/)**, on a phone or a computer. No installation, no account.
+
 <table>
   <tr>
     <th width="28%">1. The example</th>
@@ -70,7 +72,7 @@ For a good result:
 
 > This part is new and has only been tried with a small number of videos. Your own file is never changed. If something looks wrong, please [tell us](https://github.com/melihokur17/color_grading/issues).
 
-Press **Videos** at the top left. It works like the photo screen, and both screens share the same looks.
+Videos need the [installed app](#install-it-on-a-computer). Press **Videos** at the top left. It works like the photo screen, and both screens share the same looks.
 
 1. **Add your video.** You can pick the colors right away. To play it, the app first makes a small copy, which can take about as long as the video itself.
 2. **Pick a look, or make one from a video you like.** Press "New look" and add that video: the app takes up to 8 pictures from it. Remove the ones that do not have the mood you want.
@@ -86,18 +88,6 @@ Good to know:
 ## The 12 built-in looks
 
 ![The same photo of Zurich in all 12 built-in looks](docs/looks.webp)
-
-## Open the installed app on your phone (optional)
-
-You only need this for videos. For photos the [browser version](https://melihokur17.github.io/color_grading/) is easier.
-
-Your computer and your phone must be signed in to the same [Tailscale](https://tailscale.com) account. Run this once on the computer, then restart the app:
-
-```sh
-sudo tailscale serve --bg --https=8450 http://127.0.0.1:8130
-```
-
-When the app starts it prints the address for your phone. That address only works on your own devices.
 
 ## How does it work?
 
