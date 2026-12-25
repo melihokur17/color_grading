@@ -14,6 +14,7 @@ import { ExamplePanel } from './examples.js';
 import { same, STRENGTH, FINE_SETTINGS, QUICK_REQUESTS, LEVELS, levelOf, lutKey, DEFAULT } from './recipe.js';
 import { loadImage, Stage } from './stage.js';
 import { inBrowser } from './where.js';
+import { alsoRaw } from './files.js';
 import { sortLooks, LookDialog, LookStrip } from './looks.js';
 import { Batch } from './batch.js';
 
@@ -640,7 +641,7 @@ function setup() {
   $('#quick-requests').append(...quickButtons.map((k) => k.node));
 
   const file = $('#photo-file');
-  if (isVideo) file.accept = 'video/*,.mkv,.mts,.m2ts';
+  if (isVideo) file.accept = 'video/*,.mkv,.mts,.m2ts'; else alsoRaw(file);
   file.addEventListener('change', () => { addPhotos(file.files); file.value = ''; });
   for (const k of ['#add-photo', '#pick-photo']) $(k).addEventListener('click', () => file.click());
   $('#empty-look').addEventListener('click', () => dialog.create());

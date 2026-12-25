@@ -8,6 +8,7 @@ import cv2, numpy as np, torch, torch.nn.functional as F
 from PIL import Image, ImageCms, ImageOps
 import pillow_heif
 from core import *
+from raw import is_raw, jpeg_inside
 from look_net import LookNet
 import light_net as I
 pillow_heif.register_heif_opener(); Image.MAX_IMAGE_PIXELS = 200_000_000; torch.set_num_threads(min(6, os.cpu_count() or 4))
@@ -29,7 +30,11 @@ Image.init(); KINDS = [t for t in ('JPEG', 'PNG', 'WEBP', 'HEIF', 'AVIF', 'TIFF'
 P3 = np.array([[1.2249401, -.2249402, 0], [-.0420569, 1.0420571, 0], [-.0196376, -.0786361, 1.0982735]], np.float32)      # Display P3 -> sRGB, in linear light
 def load_image(source, limit=None):
     """File path or bytes -> (HxWx3 uint8 sRGB, exif bytes). Orientation and color profile are already applied."""
-    try: im = Image.open(io.BytesIO(source) if isinstance(source, (bytes, bytearray)) else source, formats=KINDS)
+    b = source if isinstance(source, (bytes, bytearray)) else Path(source).read_bytes()
+    if is_raw(b):
+        b = jpeg_inside(b)
+        if b is None: raise OpenFailed('This RAW file only has a very small picture inside. Save it as a JPG first, then add that.')
+    try: im = Image.open(io.BytesIO(b), formats=KINDS)
     except Exception as e: raise OpenFailed('This file could not be opened as a photo.') from e
     w, h = im.size
     if w*h > MAX_MP*1e6 or max(w, h) > 60000: raise OpenFailed(f'This photo is too large. The limit is {MAX_MP} megapixels.')

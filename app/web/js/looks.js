@@ -1,6 +1,6 @@
 import { $, el, reveal, arrowKeyWalk, icon } from './util.js';
 import { api, connection, ServerDown } from './api.js';
-import { splitExamples, thumbnail } from './files.js';
+import { alsoRaw, splitExamples, thumbnail } from './files.js';
 
 const MAX_EXAMPLES = 20;
 const crop = (text, n) => (text.length > n ? `${text.slice(0, n - 1)}…` : text);
@@ -81,6 +81,7 @@ export class LookDialog {
     Object.assign(this, { created, changed, deleted });
     this.node = $('#look-dialog');
     this.file = $('#example-file');
+    alsoRaw(this.file);
     this.file.addEventListener('change', () => { this.takeFiles(this.file.files); this.file.value = ''; });
     this.node.addEventListener('close', () => { this.#aborter?.abort(); this.#aborter = null; });
   }

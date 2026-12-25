@@ -4,7 +4,7 @@ import { median, shrink, toBytes } from './color.js';
 import { autoName, describe, optionNames } from './describe.js';
 import { cropBorder } from './example.js';
 import { parse } from './phrases.js';
-import { Refused, exifOf, jpeg, largest, open, reader, small, withExif, zip } from './pictures.js';
+import { Refused, develop, exifOf, jpeg, largest, open, reader, small, withExif, zip } from './pictures.js';
 import * as store from './store.js';
 import { VERSION } from './version.js';
 
@@ -37,7 +37,7 @@ async function study(t) {
 }
 async function takeExamples(t, files) {
   if (t.examples.length + files.length > 20) throw new Refused('A look can have at most 20 examples.');
-  for (const f of files) { const im = await open(f), x = small(im, 1600); im.close(); t.examples.push({ n: ++t.counter, image: await jpeg(shrink(cropBorder(x), 900), .92) }); }
+  for (const f of files) { const im = await open(await develop(f)), x = small(im, 1600); im.close(); t.examples.push({ n: ++t.counter, image: await jpeg(shrink(cropBorder(x), 900), .92) }); }
 }
 async function look(k) {
   const t = await store.get('looks', k); if (!t) throw new Refused('Look not found.');
@@ -77,7 +77,7 @@ const DO = {
   async uploadPhoto(file) {
     const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
     const known = await store.get('photos', hash); if (known) return [photoOut(known)]; // the same file added twice
-    const p = await prepare({ id: hash, name: file.name.replace(/\.[^.]*$/, '').slice(0, 80) || 'photo', time: Date.now(), file }); await store.put('photos', p); return [photoOut(p)];
+    const p = await prepare({ id: hash, name: file.name.replace(/\.[^.]*$/, '').slice(0, 80) || 'photo', time: Date.now(), file: await develop(file) }); await store.put('photos', p); return [photoOut(p)];
   },
   async deletePhoto(k) { recent.delete(`photo ${k}`); await store.remove('photos', k); return {}; },
   async looks() { return [...(await store.all('looks')).sort((a, b) => b.time - a.time).map(lookOut), ...presets.map(presetOut)]; },

@@ -28,6 +28,7 @@ def build(site):
     for p in W.iterdir():
         if p.suffix in ('.css', '.svg', '.png'): shutil.copy(p, site)
     for p in (W/'js').glob('*.js'): shutil.copy(S/p.name if p.name in OWN else p, site/'js')
+    shutil.copy(W/'js'/'raw.js', site/'engine')      # used by both, the page and the worker
     for p in S.glob('*.js'):
         if p.name not in OWN | {'sw.js'}: shutil.copy(p, site/'engine')
     h = (W/'index.html').read_text(encoding='utf-8'); nav = re.search(r'      <nav class="screens".*?</nav>\n', h, re.S)[0]

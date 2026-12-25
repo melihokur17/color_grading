@@ -11,7 +11,7 @@ export const media = isVideo ? {
   otherScreen: { name: 'Open Photos', path: '/' },
   removeText: (v) => `Remove this video from the list (${megabytes(v.size)})`,
 } : {
-  word: 'photo', last: 'last-photo', formats: 'JPEG, PNG or WebP', atOnce: 2,
+  word: 'photo', last: 'last-photo', formats: 'JPG, PNG, WebP or RAW', atOnce: 2,
   list: api.photos, upload: api.uploadPhoto, remove: api.deletePhoto, split: splitPhotos,
   otherScreen: { name: 'Open Videos', path: '/video' },
   removeText: () => 'Remove this photo from the list',

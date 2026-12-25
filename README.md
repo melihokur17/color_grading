@@ -67,6 +67,7 @@ For a good result:
 - The examples should share one mood. If one is a blue night and one is a yellow desert, the result ends up in between.
 - One example works, but 3-5 are clearly better.
 - Screenshots are fine, the edges are cut off automatically.
+- JPG, PNG, WebP and RAW files work, for example RAF from Fujifilm. From a RAW file the finished picture is used that the camera put into it, with the colors of the camera. It is often a bit smaller than the RAW itself.
 
 ## Videos (beta)
 
