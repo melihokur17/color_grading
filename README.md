@@ -102,11 +102,13 @@ When the app starts it prints the address for your phone. That address only work
 
 ## How does it work?
 
-![Diagram. Once for each look: the look model turns the example photos into a color table that says which color becomes which. For every photo: the light model corrects the light, then the color table is applied while skin stays natural.](docs/how-it-works.webp)
+![Diagram in three steps. 1: the look model, with 3,266,372 parameters, turns 1 to 20 example photos into 3 color tables. 2: for your photo, the light model (241,255 parameters) gives 7 numbers, a shadow map shows the dark areas, and the face finder (53,100 parameters) finds the skin colors to protect. 3: every pixel goes through the light table, the shadow lift and the final color table.](docs/how-it-works.webp)
+
+No model ever paints a pixel. The models only choose the numbers in the tables, and your own pixels go through them. That is why nothing in the photo is invented or moved.
 
 For a video the app looks at 6 frames, finds one light setting that suits all of them, and applies one color table to every frame.
 
-The models are small: the light and look models were trained on a laptop, without a graphics card.
+The three models take 20 MB together. The look and light models were trained for this project on a laptop, without a graphics card. The face finder is [YuNet](LICENSES.md).
 
 | Folder | What is inside |
 |---|---|
