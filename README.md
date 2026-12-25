@@ -1,10 +1,11 @@
 # Color Grading
 
-**Show it a few photos you like. It gives your own photo the same mood.** Videos work too (beta).
+Show it a few photos you like and give your own photos the same mood.
 
-### [Open the app →](https://melihokur17.github.io/color_grading/)
-
-Edit photos on your phone or computer. No installation or account needed. Your photos stay on your device.
+<p align="center">
+  <a href="https://melihokur17.github.io/color_grading/"><img src="docs/open-app.svg" width="360" alt="Open the app in your browser"></a>
+</p>
+<p align="center">Phone or computer · No installation · No account</p>
 
 <table>
   <tr>
@@ -24,7 +25,7 @@ Edit photos on your phone or computer. No installation or account needed. Your p
 
 - **You don't need to know editing.** Pick one of three suggestions and fine-tune it with a tap.
 - **Your photos and videos stay with you.** Everything runs on your own phone or computer, nothing is uploaded. After the first time it works without internet.
-- **The photo is never redrawn.** Only the light and the colors change, and your original file is not touched.
+- **Your original stays untouched.** The app saves your edits as a separate file.
 
 ![The app: the example on the left, before and after in the middle, three suggestions on the right, looks at the bottom](docs/app.webp)
 
@@ -41,20 +42,20 @@ To use it like an app:
 
 The first visit downloads about 13 MB. After that it opens without internet. Your photos and looks are kept only in that browser. Both versions use the same looks.
 
-It needs a browser from 2023 or later (iOS 16.4). This version is for photos. For videos, install the app on a computer:
+Use a recent browser with WebGL 2. This version is for photos. For [video editing (beta)](#videos-beta), install the desktop version.
 
 ## Install it on a computer
 
+Use Windows x64, Linux x64 or an Apple Silicon Mac running macOS 15 or later. On an Intel Mac, use the [browser version](https://melihokur17.github.io/color_grading/) for photos.
+
 1. Press the green **Code** button on this page, then **Download ZIP**. Unpack the file into a folder.
 2. Start the app:
-   - **Windows:** double-click `start.bat`. If you see "Windows protected your PC", press **More info**, then **Run anyway**.
+   - **Windows:** double-click `start.bat`. If Windows blocks the script, you can still use the browser version for photos.
    - **Mac and Linux:** open the terminal, type `sh ` (with the space), drag the `start.sh` file into the window and press Enter.
 
-The first start installs what the app needs into the same folder. Depending on your internet speed it can take up to 10 minutes, and it needs about 1.5 GB. After that it opens much faster.
+The first start downloads uv if needed and installs Python dependencies in a local virtual environment. Depending on your internet speed it can take up to 10 minutes, and it needs about 1.5 GB. After that it opens much faster.
 
-The app opens in your browser at `http://127.0.0.1:8130`. To close it, close the black window. To remove it, delete the folder.
-
-It cannot be installed on Macs with an Intel processor (before 2020). The browser version works there.
+The app opens in your browser at `http://127.0.0.1:8130`. Close the terminal to stop it. The desktop app stores imported media and custom looks in `app/data/`. Back them up before deleting the installation folder. The web app keeps its own data in your browser.
 
 ## Use it
 
@@ -63,6 +64,8 @@ It cannot be installed on Macs with an Intel processor (before 2020). The browse
 3. **Pick one of the three suggestions.** Tap **Warmer** or another quick adjustment to fine-tune it. The dots on a button show how many of its 4 steps are used.
 4. **Compare.** Press "Before / after" and drag the line, or jump to one side with the ← and → keys.
 5. **Save.** You get a new JPEG. "Apply to all" gives all your photos the same setting.
+
+Saved JPEGs can retain the original camera, date and GPS location. Check the metadata before sharing a photo.
 
 For a good result:
 
@@ -97,7 +100,7 @@ Good to know:
 
 ![Diagram in three steps. 1: the look model, with 3,266,372 parameters, turns 1 to 20 example photos into 3 color tables. 2: for your photo, the light model (241,255 parameters) gives 7 numbers, a shadow map shows the dark areas, and the face finder (53,100 parameters) finds the skin colors to protect. 3: every pixel goes through the light table, the shadow lift and the final color table.](docs/how-it-works.webp)
 
-No model ever paints a pixel. The models only choose the numbers in the tables, and your own pixels go through them. That is why nothing in the photo is invented or moved.
+No model ever paints a pixel. The models only choose the numbers in the tables, and your own pixels go through them. RAW development can also apply camera rotation and lens corrections before grading.
 
 For a video the app looks at 6 frames, finds one light setting that suits all of them, and applies one color table to every frame.
 
@@ -109,7 +112,7 @@ The three models take 20 MB together. The look and light models were trained for
 | `engine/` | Light correction, learning a look, saving at full size |
 | `browser/` | The version for the browser: the same engine written again in JavaScript, and what puts the page together |
 | `models/` | The trained models |
-| `experiments/` | Training, measurements and tests. The training data is not in the repo |
+| `experiments/` | Training, measurements and tests. Some experiments need local datasets that are not included. The smoke test uses the bundled covers. |
 
 To check the installation: `.venv/bin/python experiments/smoke.py` (on Windows `.venv\Scripts\python experiments\smoke.py`).
 
@@ -121,4 +124,4 @@ Open an [issue](https://github.com/melihokur17/color_grading/issues). Please do 
 
 ## License
 
-The code and the trained models are free to use under the [MIT license](LICENSE). The photos and the parts made by others are listed in [LICENSES.md](LICENSES.md).
+The original code, look model, light model and presets use the [MIT license](LICENSE). [Third-party notices](LICENSES.md) cover the photos, YuNet and the bundled LibRaw decoder.

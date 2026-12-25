@@ -28,8 +28,8 @@ from phrases import parse
 PORT = int(os.environ.get('COLOR_GRADING_PORT', 8130)); V = Path(os.environ.get('COLOR_GRADING_DATA', B/'data')); PHOTOS, VIDEOS, LOOKS, OUTPUT, PRESETS = V/'photos', V/'videos', V/'looks', V/'output', B/'presets'
 MAX_BYTES, MAX_VIDEO, OUTPUT_LIMIT, ID = 90_000_000, 8_000_000_000, 2_000_000_000, re.compile(r'[a-z0-9_-]{1,40}')
 for u, t in (('.js', 'text/javascript'), ('.css', 'text/css'), ('.svg', 'image/svg+xml'), ('.webmanifest', 'application/manifest+json')): mimetypes.add_type(t, u)      # on Windows the registry may describe .js as another type
-for d in (PHOTOS, VIDEOS, LOOKS, OUTPUT): d.mkdir(parents=True, exist_ok=True)
-os.chmod(V, 0o700)
+V.mkdir(mode=0o700, parents=True, exist_ok=True)
+for d in (PHOTOS, VIDEOS, LOOKS, OUTPUT): d.mkdir(mode=0o700, exist_ok=True)
 class ApiError(Exception):
     def __init__(s, code, m): s.code, s.m = code, m
 VERSION = hashlib.sha1(b''.join(p.read_bytes() for p in [ROOT/'models'/m for m in ('look.pt', 'light.pt')]+sorted((ROOT/'engine').glob('*.py')))).hexdigest()[:10]
@@ -178,10 +178,34 @@ def render(im, a, r, c): from core import apply_lut; return apply_lut(im, engine
 def jpg(x): import cv2; return cv2.imencode('.jpg', (np.clip(x, 0, 1)*255+.5).astype(np.uint8)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 88])[1].tobytes()
 def lut_bytes(fk, tk, r):
     d = item(fk); c = photo_analysis(d); a = pick(residual(tk)[0], r); L = video.table(engine, c, a, r) if d.parent == VIDEOS else engine.get_lut(a, r, c); x = np.full((33, 33, 33, 4), 255, np.uint8); x[..., :3] = (L.transpose(2, 1, 0, 3)*255+.5).astype(np.uint8); return x.tobytes()
+def generated_outputs(pattern):
+    """Only consider names allocated by save(), run_video() or start_batch()."""
+    for path in OUTPUT.glob(pattern):
+        key = path.stem if path.suffix == '.zip' else path.parent.name
+        if re.fullmatch(r'[0-9a-f]{16}', key) and not path.parent.is_symlink():
+            yield path
+
+def clean_interrupted():
+    """A custom data directory may also contain files unrelated to this app."""
+    for path in V.glob('.frames-*'):
+        if re.fullmatch(r'\.frames-[a-z0-9_]{8}', path.name):
+            shutil.rmtree(path, ignore_errors=True)
+    for parent in (PHOTOS, VIDEOS, LOOKS):
+        for path in parent.glob('.*'):
+            if re.fullmatch(r'\.[0-9a-f]{12}', path.name):
+                shutil.rmtree(path, ignore_errors=True)
+    for path in generated_outputs('*.zip'):
+        path.unlink(missing_ok=True)
+    for path in generated_outputs('*/video.mp4'):
+        shutil.rmtree(path.parent, ignore_errors=True)
+    for path in VIDEOS.glob('*/preview.part.mp4'):
+        if re.fullmatch(r'[0-9a-f]{12}', path.parent.name) and not path.parent.is_symlink():
+            path.unlink(missing_ok=True)
+
 def clean_outputs(protect=()):
     """Once the browser has downloaded them, saved files are only copies: the newest are kept up to OUTPUT_LIMIT. Files of running jobs are not touched."""
     protect = set(protect) | {k for j in list(jobs.values()) if j['status'] == 'running' for k in j['_k']}; L = []
-    for p in [*OUTPUT.glob('*/photo.jpg'), *OUTPUT.glob('*/video.mp4'), *OUTPUT.glob('*.zip')]:
+    for p in [*generated_outputs('*/photo.jpg'), *generated_outputs('*/video.mp4'), *generated_outputs('*.zip')]:
         try: st = p.stat(); L.append((st.st_mtime, st.st_size, p))
         except OSError: pass
     L.sort(reverse=True); saved = [p.parent for _, _, p in L if p.suffix == '.mp4']; [shutil.rmtree(o, ignore_errors=True) for o in saved[1:] if o.name not in protect]; t = 0      # of the large videos only the newest is kept
@@ -190,7 +214,7 @@ def clean_outputs(protect=()):
         t += b; k = p.stem if p.suffix == '.zip' else p.parent.name
         if t > OUTPUT_LIMIT and k not in protect: p.unlink(missing_ok=True) if p.suffix == '.zip' else shutil.rmtree(p.parent, ignore_errors=True)
 def delete_photo_outputs(fk):
-    for p in OUTPUT.glob('*/info.json'):
+    for p in generated_outputs('*/info.json'):
         try:
             if read(p).get('photo') == fk: shutil.rmtree(p.parent, ignore_errors=True)
         except (OSError, ValueError): pass
@@ -391,7 +415,7 @@ if __name__ == '__main__':
     try: y.bind(('127.0.0.1', PORT)); y.listen(256)
     except OSError: sys.exit(f'The app is already running: http://127.0.0.1:{PORT}' if is_running(PORT) else f'{PORT} is used by another program. Set COLOR_GRADING_PORT=8140 and try again.')
     # The port is ours, so it is safe to clean up leftovers.
-    for k in (V, PHOTOS, VIDEOS, LOOKS): [shutil.rmtree(p, ignore_errors=True) for p in k.glob('.*') if p.is_dir()]
-    [p.unlink() for p in OUTPUT.glob('*.zip')]; [shutil.rmtree(p.parent, ignore_errors=True) for p in OUTPUT.glob('*/video.mp4')]; [p.unlink() for p in VIDEOS.glob('*/preview.part.mp4')]; print(f'Ready: http://127.0.0.1:{PORT}'+(f'  From your phone: {gate.phone}' if gate.phone else ''), flush=True)
+    clean_interrupted()
+    print(f'Ready: http://127.0.0.1:{PORT}'+(f'  From your phone: {gate.phone}' if gate.phone else ''), flush=True)
     if '--open' in sys.argv: threading.Timer(.5, webbrowser.open, (f'http://127.0.0.1:{PORT}',)).start()
     uvicorn.Server(uvicorn.Config(app, log_level='warning', proxy_headers=False, server_header=False)).run(sockets=[y])

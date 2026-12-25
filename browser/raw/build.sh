@@ -11,5 +11,21 @@ em++ -O3 -fwasm-exceptions -DLIBRAW_NOTHREADS -I"$src" decode.cpp "$src/lib/libr
     -sALLOW_MEMORY_GROWTH -sMAXIMUM_MEMORY=1024MB -sSTACK_SIZE=2MB -sFILESYSTEM=0 \
     -sEXPORTED_FUNCTIONS=_malloc -sEXPORTED_RUNTIME_METHODS=HEAPU8 \
     -sENVIRONMENT=worker -sMODULARIZE -o decoder.mjs
-cat "$src/COPYRIGHT" "$src/LICENSE.CDDL" | sed 's/[[:space:]]*$//; ${/^$/d;}' > LibRaw.txt
+# Keep the redistribution notices with the binary, including its C/C++ runtime.
+sdk=$(em-config EMSCRIPTEN_ROOT)
+notices=$(mktemp)
+trap 'rm -f "$notices"' EXIT
+{
+    cat "$src/COPYRIGHT" "$src/LICENSE.CDDL"
+    printf '\nLibRaw DCB and FBDD\n'
+    sed -n '1,33p' "$src/src/demosaic/dcb_demosaic.cpp"
+    sed -n '3,33p' "$src/src/x3f/x3f_utils_patched.cpp"
+    printf '\nEmscripten runtime\n'
+    cat "$sdk/LICENSE" "$sdk/system/lib/libc/musl/COPYRIGHT"
+    for lib in libcxx libcxxabi compiler-rt; do
+        printf '\nLLVM %s\n' "$lib"
+        cat "$sdk/system/lib/$lib/LICENSE.TXT"
+    done
+} > "$notices"
+sed 's/[[:space:]]*$//; ${/^$/d;}' "$notices" > LibRaw.txt
 chmod 644 decoder.wasm

@@ -23,5 +23,6 @@
 !/models/look.pt
 !/models/light.pt
 !/models/yunet.onnx
+!/models/YuNet-LICENSE.txt
 __pycache__/
 *.log

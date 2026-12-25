@@ -1,5 +1,5 @@
 """Puts the browser version together: the interface of app/web, the engine in JavaScript and the models, as plain files that any web server can serve.
-Usage: .venv/bin/python browser/build.py [folder]   (default: browser/site). To try it: python3 -m http.server 8090 --directory browser/site
+Usage: .venv/bin/python browser/build.py [empty folder]   (default: browser/site, replaced on each build). To try it: python3 -m http.server 8090 --directory browser/site
 Tests: browser/test/page.mjs (the page in Chrome), browser/test/dump.py and compare.mjs (the same numbers as the Python engine)."""
 import hashlib, io, json, re, shutil, sys; from pathlib import Path
 B = Path(__file__).resolve().parent; K = B.parent; sys.path.insert(0, str(B)); from export_models import pack
@@ -24,7 +24,16 @@ def join(folder, first='worker'):
         out.append(f'// ---- {name}.js\nparts.{name} = (() => {{\n{c}\nreturn {{ {", ".join(given)} }};\n}})();\n')
     add(first); return '/** All files of browser/src that work in the background, put together by build.py. */\nconst parts = {};\n'+''.join(out)
 def build(site):
-    shutil.rmtree(site, ignore_errors=True); [(site/d).mkdir(parents=True) for d in ('js', 'engine', 'looks')]; W, S = K/'app'/'web', B/'src'
+    # Only the dedicated, ignored build directory is disposable. A typo in
+    # an optional output path must never remove an existing project or home.
+    if site.is_symlink():
+        raise ValueError('Choose a build folder that is not a symlink.')
+    if site.exists() and any(site.iterdir()):
+        if site.resolve() != B/'site':
+            raise ValueError('Choose an empty output folder or omit it to rebuild browser/site.')
+        shutil.rmtree(B/'site')
+    for d in ('js', 'engine', 'looks'): (site/d).mkdir(parents=True)
+    W, S = K/'app'/'web', B/'src'
     for p in W.iterdir():
         if p.suffix in ('.css', '.svg', '.png'): shutil.copy(p, site)
     for p in (W/'js').glob('*.js'): shutil.copy(S/p.name if p.name in OWN else p, site/'js')
@@ -33,7 +42,7 @@ def build(site):
         if p.name not in OWN | {'sw.js'}: shutil.copy(p, site/'engine')
     h = (W/'index.html').read_text(encoding='utf-8'); nav = re.search(r'      <nav class="screens".*?</nav>\n', h, re.S)[0]
     h = replace(h, (nav, ''), ('<p class="small with-mouse">You can also drag and drop or paste.</p>', '<p class="small with-mouse">You can also drag and drop or paste.</p>\n      <p class="small">Your photos stay on this device. Nothing is uploaded. <a style="color: inherit" href="licenses.txt">Licenses</a></p>'), ('accept="image/*,video/*,.mkv"', 'accept="image/*,video/*"')); (site/'index.html').write_text(h, encoding='utf-8')
-    (site/'licenses.txt').write_text('\n\n'.join((K/f).read_text(encoding='utf-8') for f in ('LICENSE', 'LICENSES.md', 'browser/raw/LibRaw.txt')), encoding='utf-8')
+    (site/'licenses.txt').write_text('\n\n'.join((K/f).read_text(encoding='utf-8') for f in ('LICENSE', 'LICENSES.md', 'models/YuNet-LICENSE.txt', 'browser/raw/LibRaw.txt')), encoding='utf-8')
     m = json.loads((W/'manifest.webmanifest').read_text(encoding='utf-8')); m.update(id='./', start_url='./', scope='./'); (site/'manifest.webmanifest').write_text(json.dumps(m, indent=2), encoding='utf-8')
     L = sorted((json.loads(p.read_text(encoding='utf-8')) for p in (K/'app'/'presets').glob('*/info.json')), key=lambda b: b['order'])
     for b in L: im = Image.open(K/'app'/'presets'/b['id']/'cover.jpg'); im.thumbnail((360, 360), Image.LANCZOS); im.save(site/'looks'/f'{b["id"]}.jpg', quality=86)

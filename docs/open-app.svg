@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="78" viewBox="0 0 360 78" role="img" aria-labelledby="title">
+  <title id="title">Open the app</title>
+  <defs>
+    <linearGradient id="sunset" x2="0" y2="1">
+      <stop stop-color="#f6c177"/><stop offset=".55" stop-color="#e0795c"/><stop offset="1" stop-color="#77639e"/>
+    </linearGradient>
+    <linearGradient id="gray" x2="0" y2="1">
+      <stop stop-color="#eee"/><stop offset="1" stop-color="#707070"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="358" height="76" rx="38" fill="#ffbd73" stroke="#241a12" stroke-width="2"/>
+  <circle cx="41" cy="39" r="27" fill="#242424"/>
+  <path d="M40 21a18 18 0 0 0 0 36z" fill="url(#gray)"/>
+  <path d="M42 21a18 18 0 0 1 0 36z" fill="url(#sunset)"/>
+  <text x="182" y="48" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" fill="#211911">Open the app</text>
+  <path d="M303 50l22-22m-21 0h21v21" fill="none" stroke="#211911" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+</svg>

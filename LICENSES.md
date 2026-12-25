@@ -1,14 +1,14 @@
 # Sources and licenses
 
-The code, the look model, the light model and the 12 built-in looks were made in this project and are under the [MIT license](LICENSE).
+The original code, the look model, the light model and the 12 built-in looks were made in this project and are under the [MIT license](LICENSE).
 
 ## Inside the repo, made by others
 
 | What | Source | License |
 |---|---|---|
-| RAW decoder (browser and local app) | [LibRaw 0.22.3 source](https://github.com/LibRaw/LibRaw/tree/cf02d66eb5c19d4e46df7aee0582e47a4918509a), unmodified, compiled with [build.sh](browser/raw/build.sh). The local app uses [rawpy](https://github.com/letmaik/rawpy) | [CDDL 1.0 and notices](browser/raw/LibRaw.txt), rawpy wrapper MIT |
-| Face finder `models/yunet.onnx` | [OpenCV Zoo, YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), Copyright (c) 2020 Shiqi Yu | MIT, the same text as in [LICENSE](LICENSE) |
-| Cover photo of the built-in looks (`app/presets/*/cover.jpg`), cropped and recolored | [Folsom Farm](https://commons.wikimedia.org/wiki/File:Folsom_Farm_(32814387960).jpg), Bureau of Land Management Oregon and Washington | Public domain |
+| Browser RAW decoder | [LibRaw 0.22.3 source](https://github.com/LibRaw/LibRaw/tree/cf02d66eb5c19d4e46df7aee0582e47a4918509a), unmodified, compiled with [build.sh](browser/raw/build.sh). Includes Emscripten runtime libraries. | [CDDL 1.0 and third-party notices](browser/raw/LibRaw.txt) |
+| Face finder `models/yunet.onnx` | [OpenCV Zoo, YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), Copyright (c) 2020 Shiqi Yu | [MIT](models/YuNet-LICENSE.txt) |
+| Cover photo of the built-in looks (`app/presets/*/cover.jpg`), cropped and recolored | [Folsom Farm](https://commons.wikimedia.org/wiki/File:Folsom_Farm_(32814387960).jpg), Bureau of Land Management Oregon and Washington | Public domain in the US, also available under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | First example photo in the README (`docs/example.webp`, also visible in `docs/app.webp` and `docs/how-it-works.webp`), cropped | [Madeira Island rooftop](https://commons.wikimedia.org/wiki/File:Madeira_Island_rooftop_at_sunrise-or-sunset_(Unsplash).jpg), Tiago Aguiar | CC0 |
 | Second example photo in the README (`docs/example-2.webp`), cropped. The crop is under the same license | [Cloudy Zurich](https://commons.wikimedia.org/wiki/File:Cloudy_Zurich_-_panoramio.jpg), G Da | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 
@@ -18,6 +18,7 @@ The photo of Zurich with the before and after views (`docs/before-after.webp`, `
 
 | What | License |
 |---|---|
+| [rawpy 0.28.0](https://github.com/letmaik/rawpy), local RAW decoder | MIT wrapper, bundled LibRaw under LGPL 2.1 (version 0.22.2 in the Linux wheel) |
 | [ffmpeg](https://ffmpeg.org), opens and writes the videos. It comes with [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) (BSD 2) and runs as a separate program | GPL |
 | [PyTorch](https://pytorch.org) | Apache 2.0, BSD 3 and others |
 | [NumPy](https://numpy.org), [Starlette](https://www.starlette.io), [Uvicorn](https://www.uvicorn.org), [pillow-heif](https://github.com/bigcat88/pillow_heif) | BSD 3 |
