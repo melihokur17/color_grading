@@ -9,9 +9,9 @@ The code, the look model, the light model and the 12 built-in looks were made in
 | Face finder `models/yunet.onnx` | [OpenCV Zoo, YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), Copyright (c) 2020 Shiqi Yu | MIT, the same text as in [LICENSE](LICENSE) |
 | Cover photo of the built-in looks (`app/presets/*/cover.jpg`), cropped and recolored | [Folsom Farm](https://commons.wikimedia.org/wiki/File:Folsom_Farm_(32814387960).jpg), Bureau of Land Management Oregon and Washington | Public domain |
 | First example photo in the README (`docs/example.webp`, also visible in `docs/app.webp` and `docs/how-it-works.webp`), cropped | [Madeira Island rooftop](https://commons.wikimedia.org/wiki/File:Madeira_Island_rooftop_at_sunrise-or-sunset_(Unsplash).jpg), Tiago Aguiar | CC0 |
-| Second example photo in the README (`docs/example-2.webp`), cropped | [Zurich Grossmuenster On Sunset](https://commons.wikimedia.org/wiki/File:Zurich_Grossmuenster_On_Sunset_(163579657).jpeg), Mick D Kirkov | CC0 |
+| Second example photo in the README (`docs/example-2.webp`), cropped. The crop is under the same license | [Cloudy Zurich](https://commons.wikimedia.org/wiki/File:Cloudy_Zurich_-_panoramio.jpg), G Da | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 
-The photo of Zurich in `docs/` belongs to the author of this project. It is shown here as an example and is not under the MIT license.
+The photo of Zurich with the before and after views (`docs/before-after.webp`, `docs/app.webp`, `docs/looks.webp`, `docs/how-it-works.webp`) belongs to the author of this project. It is shown here as an example and is not under the MIT license.
 
 ## Downloaded by the installation, not in the repo
 

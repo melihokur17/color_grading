@@ -4,20 +4,19 @@
 
 <table>
   <tr>
-    <th width="26%">1. The example</th>
-    <th width="74%">2. Your photo, before and after</th>
+    <th width="28%">1. The example</th>
+    <th width="72%">2. Your photo, before and after</th>
   </tr>
   <tr>
     <td><img src="docs/example.webp" width="100%" alt="First example photo: a golden sunset over a hillside town"></td>
-    <td><img src="docs/before-after.webp" width="100%" alt="Sliding before and after view of a photo of Zurich, which turns golden"></td>
+    <td rowspan="2"><img src="docs/before-after.webp" width="100%" alt="Two sliding before and after views of the same photo of Zurich. With the first example it turns golden, with the second one cool and green"></td>
   </tr>
   <tr>
-    <td><img src="docs/example-2.webp" width="100%" alt="Second example photo: the towers of the Grossmünster in Zurich in evening light, under a violet sky"></td>
-    <td><img src="docs/before-after-2.webp" width="100%" alt="The same photo of Zurich, which now turns violet"></td>
+    <td><img src="docs/example-2.webp" width="100%" alt="Second example photo: old houses and a church by the river in Zurich, under a cloudy sky with cool, green colors"></td>
   </tr>
 </table>
 
-*Same photo, two moods. Each look was learned from the one example next to it. Example photos: [Tiago Aguiar and Mick D Kirkov](LICENSES.md), CC0.*
+*Same photo, two moods. Each look was learned from the one example next to it. Example photos: Tiago Aguiar (CC0) and G Da (CC BY-SA 3.0), [details](LICENSES.md).*
 
 - **You don't need to know editing.** Pick one of three suggestions, or just write "a bit warmer".
 - **Your photos and videos stay with you.** Everything runs on your own phone or computer, nothing is uploaded. After the first time it works without internet.
