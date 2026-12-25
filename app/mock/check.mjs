@@ -167,8 +167,7 @@ const TESTS = {
       await s.click(chip); await wait(400); check('at the limit it stays there', (await levels()).startsWith('1111 0000') && (await valueOf(s, 'warmth')) === 1, await levels());
       for (let i = 0; i < 5; i++) { await s.click(`${chip}:nth-child(2)`); await wait(250); }
       check('the opposite button takes it back and then counts for itself', (await levels()).startsWith('0000 1000'), `${await levels()} ${await valueOf(s, 'warmth')}`);
-      await s.js('document.querySelector("#text").focus()'); await s.type('asdf'); await s.key('Enter'); await wait(400);
-      check('text that was not understood stays in the box', await s.js('document.querySelector("#text").value') === 'asdf' && (await textOf(s, '#notice')).startsWith('I did not understand that'));
+      check('fine tuning follows the quick buttons', await s.js('document.querySelector("#quick-requests + .fine-head #fine-button") && !document.querySelector("#settings input[type=text]")'));
 
       await s.click('#save'); await s.until('window.shared.length === 1');
       const [name, kind, size] = await s.js('window.shared[0][0]');
@@ -232,8 +231,7 @@ const TESTS = {
       const before = await valueOf(s, 'strength');
       await s.key('ArrowRight'); check('also right after using a slider with the mouse', (await line()) === 100 && (await valueOf(s, 'strength')) === before && (await selected()) === option);
       await s.click('#line'); await s.key('ArrowLeft'); check('also after dragging the line', (await line()) === 0);
-      await s.click('#text'); await s.key('ArrowRight'); check('also from the empty text box', (await line()) === 100);
-      await s.type('ab'); await s.key('ArrowLeft'); check('while typing the arrows stay in the text', (await line()) === 100); await s.js('document.querySelector("#text").value = ""');
+      await s.key('ArrowRight');
       await s.js('document.querySelector("#slider-strength").focus()'); await s.key('Tab'); await s.js('document.querySelector("#slider-strength").focus()'); await s.key('ArrowRight');
       check('with the tab key the slider keeps its arrows', (await line()) === 100 && Math.abs(await valueOf(s, 'strength') - before - 0.01) < 0.002);
       await s.click('#compare'); await s.key('ArrowRight'); check('when it is closed the arrows change the suggestion again', (await selected()) !== option);

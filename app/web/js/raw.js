@@ -1,11 +1,11 @@
-/** RAW files of cameras (RAF, CR2, CR3, NEF, ARW, DNG ...). Every camera also puts a finished JPEG into them, with its own colors. This finds the largest one. The same steps are in engine/raw.py. */
+/** RAW files of cameras (RAF, CR2, CR3, NEF, ARW, DNG ...). Many cameras put a finished JPEG into them, with its own colors. This finds the largest one. The same steps are in engine/raw.py. */
 const text = (b, p, n) => String.fromCharCode(...b.subarray(p, p + n));
 
 /** First directory of the TIFF block at t: {tag: [type, count, position of the value]}, and the way to read its numbers. */
 function tags(b, t) {
   const v = new DataView(b.buffer, b.byteOffset, b.length), little = b[t] === 0x49, T = {};
   const u2 = (p) => v.getUint16(p, little), u4 = (p) => v.getUint32(p, little);
-  try { const d = t + u4(t + 4), n = Math.min(u2(d), 200); for (let i = 0, p = d + 2; i < n; i++, p += 12) T[u2(p)] = [u2(p + 2), u4(p + 4), p + 8]; } catch { /* cut off */ }
+  try { const d = t + u4(t + 4), n = Math.min(u2(d), 200); for (let i = 0, p = d + 2; i < n && p + 12 <= b.length; i++, p += 12) T[u2(p)] = [u2(p + 2), u4(p + 4), p + 8]; } catch { /* cut off */ }
   return { T, u2, u4 };
 }
 function isRaw(b) {
@@ -18,12 +18,13 @@ function isRaw(b) {
 /** The JPEG that starts at i: {w, h, end, up: does it know which way is up}, or null if it is not a picture that can be shown. */
 function jpegAt(b, i) {
   let p = i + 2, w = 0, h = 0, up = false;
-  while (p + 4 <= b.length) {
+  while (p + 2 <= b.length) {
     if (b[p] !== 0xFF) return null;
     const m = b[p + 1]; if (m === 0xFF) { p++; continue; }
     p += 2;
-    if (m === 0xD9) return w ? { w, h, end: p, up } : null;
+    if (m === 0xD9) return w ? { w, h, end: p, up } : null; // often the last two bytes of the file
     if (m === 1 || (m >= 0xD0 && m <= 0xD7)) continue;
+    if (p + 8 > b.length) return null;
     const n = b[p] << 8 | b[p + 1]; if (m < 0xC0 || n < 2) return null;
     if (m >= 0xC0 && m <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(m)) {
       if (m > 0xC2 || b[p + 2] !== 8 || ![1, 3].includes(b[p + 7])) return null; // this is the sensor data itself
@@ -38,8 +39,8 @@ function jpegAt(b, i) {
   return null;
 }
 /** A small note for the JPEG with what only the RAW file knows: which way is up, camera and date. */
-function note(b, t) {
-  const { T, u2, u4 } = tags(b, t), L = [0x010F, 0x0110, 0x0112, 0x0132].filter((k) => T[k] && (k === 0x0112 || T[k][0] === 2)), more = []; let at = 14 + 12 * L.length;
+function note(b, t, upright = false) {
+  const { T, u2, u4 } = tags(b, t), L = [0x010F, 0x0110, 0x0112, 0x0132].filter((k) => T[k] && (k === 0x0112 ? !upright : T[k][0] === 2)), more = []; let at = 14 + 12 * L.length;
   const out = [0x49, 0x49, 42, 0, 8, 0, 0, 0, L.length, 0], two = (n) => out.push(n & 255, n >> 8 & 255), four = (n) => { two(n & 65535); two(n >>> 16); };
   for (const k of L) {
     const [, count, p] = T[k];
@@ -65,5 +66,11 @@ function jpegInside(b) {
 export async function pictureIn(file) {
   const head = new Uint8Array(await file.slice(0, 16).arrayBuffer()); if (!/^(FUJI|II|MM|....ftypcrx )/s.test(text(head, 0, head.length))) return null;
   const b = new Uint8Array(await file.arrayBuffer()); if (!isRaw(b)) return null;
-  const j = jpegInside(b); return j ? { w: j.w, h: j.h, file: new File(j.parts, file.name.replace(/\.[^.]*$/, '.jpg'), { type: 'image/jpeg' }) } : { w: 0, h: 0, file: null };
+  const j = jpegInside(b);
+  const result = j ? { w: j.w, h: j.h, file: new File(j.parts, file.name.replace(/\.[^.]*$/, '.jpg'), { type: 'image/jpeg' }) } : { w: 0, h: 0, file: null };
+  if (Math.max(result.w, result.h) < 1000) {
+    result.sensor = b;
+    if (b[0] === 73 || b[0] === 77) result.exif = note(b, 0, true);
+  }
+  return result;
 }

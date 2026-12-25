@@ -33,14 +33,15 @@ def build(site):
         if p.name not in OWN | {'sw.js'}: shutil.copy(p, site/'engine')
     h = (W/'index.html').read_text(encoding='utf-8'); nav = re.search(r'      <nav class="screens".*?</nav>\n', h, re.S)[0]
     h = replace(h, (nav, ''), ('<p class="small with-mouse">You can also drag and drop or paste.</p>', '<p class="small with-mouse">You can also drag and drop or paste.</p>\n      <p class="small">Your photos stay on this device. Nothing is uploaded. <a style="color: inherit" href="licenses.txt">Licenses</a></p>'), ('accept="image/*,video/*,.mkv"', 'accept="image/*,video/*"')); (site/'index.html').write_text(h, encoding='utf-8')
-    (site/'licenses.txt').write_text('\n\n'.join((K/f).read_text(encoding='utf-8') for f in ('LICENSE', 'LICENSES.md')), encoding='utf-8')
+    (site/'licenses.txt').write_text('\n\n'.join((K/f).read_text(encoding='utf-8') for f in ('LICENSE', 'LICENSES.md', 'browser/raw/LibRaw.txt')), encoding='utf-8')
     m = json.loads((W/'manifest.webmanifest').read_text(encoding='utf-8')); m.update(id='./', start_url='./', scope='./'); (site/'manifest.webmanifest').write_text(json.dumps(m, indent=2), encoding='utf-8')
     L = sorted((json.loads(p.read_text(encoding='utf-8')) for p in (K/'app'/'presets').glob('*/info.json')), key=lambda b: b['order'])
     for b in L: im = Image.open(K/'app'/'presets'/b['id']/'cover.jpg'); im.thumbnail((360, 360), Image.LANCZOS); im.save(site/'looks'/f'{b["id"]}.jpg', quality=86)
     (site/'looks.json').write_text(json.dumps([{k: b[k] for k in ('id', 'name', 'description')} for b in L]), encoding='utf-8'); (site/'models.bin').write_bytes(pack())
     digest = lambda F: hashlib.sha1(b''.join(p.relative_to(site).as_posix().encode()+p.read_bytes() for p in sorted(F))).hexdigest()[:10]
     # Two versions: photos are studied again only when the engine changes, the stored app is replaced when anything changes.
-    v = digest([site/'models.bin', *(site/'engine').glob('*.js')]); (site/'engine'/'version.js').write_text(f"export const VERSION = '{v}';\n")
+    for p in (B/'raw').glob('decoder.*'): shutil.copy(p, site/'engine')
+    v = digest([site/'models.bin', *(site/'engine').iterdir()]); (site/'engine'/'version.js').write_text(f"export const VERSION = '{v}';\n")
     one = join(site/'engine'); [p.unlink() for p in (site/'engine').glob('*.js') if p.name != 'version.js']; (site/'engine'/'worker.js').write_text(one, encoding='utf-8')
     F = [p for p in site.rglob('*') if p.is_file()]; names = ['./', *sorted(p.relative_to(site).as_posix()+(f'?{v}' if p.name in ('models.bin', 'looks.json') else '') for p in F if p.name != 'index.html')]
     (site/'sw.js').write_text(replace((S/'sw.js').read_text(encoding='utf-8'), ('@VERSION@', digest(F)), ("'@FILES@'", json.dumps(names))), encoding='utf-8'); return sum(p.stat().st_size for p in F)

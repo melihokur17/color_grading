@@ -6,6 +6,7 @@ The code, the look model, the light model and the 12 built-in looks were made in
 
 | What | Source | License |
 |---|---|---|
+| RAW decoder (browser and local app) | [LibRaw 0.22.3 source](https://github.com/LibRaw/LibRaw/tree/cf02d66eb5c19d4e46df7aee0582e47a4918509a), unmodified, compiled with [build.sh](browser/raw/build.sh). The local app uses [rawpy](https://github.com/letmaik/rawpy) | [CDDL 1.0 and notices](browser/raw/LibRaw.txt), rawpy wrapper MIT |
 | Face finder `models/yunet.onnx` | [OpenCV Zoo, YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), Copyright (c) 2020 Shiqi Yu | MIT, the same text as in [LICENSE](LICENSE) |
 | Cover photo of the built-in looks (`app/presets/*/cover.jpg`), cropped and recolored | [Folsom Farm](https://commons.wikimedia.org/wiki/File:Folsom_Farm_(32814387960).jpg), Bureau of Land Management Oregon and Washington | Public domain |
 | First example photo in the README (`docs/example.webp`, also visible in `docs/app.webp` and `docs/how-it-works.webp`), cropped | [Madeira Island rooftop](https://commons.wikimedia.org/wiki/File:Madeira_Island_rooftop_at_sunrise-or-sunset_(Unsplash).jpg), Tiago Aguiar | CC0 |

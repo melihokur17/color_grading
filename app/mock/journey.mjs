@@ -7,5 +7,5 @@ await s.js(`document.querySelector('.look.create').click()`); await wait(400); a
 await s.files('#example-file', ...example); await wait(900); await s.shoot(`${K}/y4.png`);
 console.log(await s.js(`[...document.querySelectorAll('#look-dialog button, #look-dialog input')].map((b) => b.type + ':' + (b.textContent || b.placeholder || '').trim()).join(' | ')`));
 z = Date.now(); await s.js(`[...document.querySelectorAll('#look-dialog button')].filter((b) => /create/i.test(b.textContent)).at(-1).click()`); await s.until(`!document.querySelector('#look-dialog').open`); await s.ready(); console.log('look ready', Date.now() - z, 'ms'); await wait(700); await s.shoot(`${K}/y5.png`);
-await s.js(`(() => { const m = document.querySelector('#text'); m.value = 'a bit warmer, faces brighter'; m.dispatchEvent(new Event('input', { bubbles: true })); m.form.requestSubmit(); })()`); await wait(900); await s.shoot(`${K}/y6.png`);
+await s.js(`document.querySelector('#quick-requests button').click()`); await wait(900); await s.shoot(`${K}/y6.png`);
 await s.js(`document.querySelector('#save').click()`); await wait(2500); await s.shoot(`${K}/y7.png`); console.log('errors', s.errors); await t.close(); process.exit(0);

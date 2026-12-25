@@ -8,7 +8,7 @@ import cv2, numpy as np, torch, torch.nn.functional as F
 from PIL import Image, ImageCms, ImageOps
 import pillow_heif
 from core import *
-from raw import is_raw, jpeg_inside
+from raw import is_raw, jpeg_inside, develop_raw
 from look_net import LookNet
 import light_net as I
 pillow_heif.register_heif_opener(); Image.MAX_IMAGE_PIXELS = 200_000_000; torch.set_num_threads(min(6, os.cpu_count() or 4))
@@ -32,8 +32,12 @@ def load_image(source, limit=None):
     """File path or bytes -> (HxWx3 uint8 sRGB, exif bytes). Orientation and color profile are already applied."""
     b = source if isinstance(source, (bytes, bytearray)) else Path(source).read_bytes()
     if is_raw(b):
-        b = jpeg_inside(b)
-        if b is None: raise OpenFailed('This RAW file only has a very small picture inside. Save it as a JPG first, then add that.')
+        preview = jpeg_inside(b)
+        if preview is None:
+            try: rgb, exif = develop_raw(b, MAX_MP)
+            except Exception as e: raise OpenFailed('This RAW file could not be developed. Save it as a JPG first, then add that.') from e
+            return (shrink(rgb, limit) if limit else rgb), exif
+        b = preview
     try: im = Image.open(io.BytesIO(b), formats=KINDS)
     except Exception as e: raise OpenFailed('This file could not be opened as a photo.') from e
     w, h = im.size

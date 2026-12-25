@@ -24,7 +24,6 @@ const PATHS = {
   undo: '<path d="M9 7 4.5 11.5 9 16"/><path d="M5 11.5h9.5a5 5 0 0 1 0 10H12"/>',
   redo: '<path d="m15 7 4.5 4.5L15 16"/><path d="M19 11.5H9.5a5 5 0 0 0 0 10H12"/>',
   compare: '<rect x="3.5" y="5" width="17" height="14" rx="1"/><path d="M12 3v18"/><path d="M12 5h8.5v14H12z" fill="currentColor" stroke="none"/>',
-  send: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   cross: '<path d="m7 7 10 10M17 7 7 17"/>',
   pencil: '<path d="m4.5 19.5 1-4L16 5l3 3L8.5 18.500z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3.500v2M12 18.500v2M3.5 12h2M18.5 12h2M6 6l1.4 1.400M16.6 16.6 18 18M6 18l1.4-1.400M16.6 7.4 18 6"/>',

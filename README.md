@@ -2,7 +2,9 @@
 
 **Show it a few photos you like. It gives your own photo the same mood.** Videos work too (beta).
 
-**[Try it now in your browser](https://melihokur17.github.io/color_grading/)**, on a phone or a computer. No installation, no account.
+### [Open the app →](https://melihokur17.github.io/color_grading/)
+
+Edit photos on your phone or computer. No installation or account needed. Your photos stay on your device.
 
 <table>
   <tr>
@@ -20,7 +22,7 @@
 
 *Same photo, two moods. Each look was learned from the one example next to it. Example photos: Tiago Aguiar (CC0) and G Da (CC BY-SA 3.0), [details](LICENSES.md).*
 
-- **You don't need to know editing.** Pick one of three suggestions, or just write "a bit warmer".
+- **You don't need to know editing.** Pick one of three suggestions and fine-tune it with a tap.
 - **Your photos and videos stay with you.** Everything runs on your own phone or computer, nothing is uploaded. After the first time it works without internet.
 - **The photo is never redrawn.** Only the light and the colors change, and your original file is not touched.
 
@@ -37,7 +39,7 @@ To use it like an app:
 - **iPhone:** open the link in Safari, press Share, then **Add to Home Screen**. Do this before you add photos: the app on the home screen keeps its own list, and Safari can clear the list of a page you have not opened for a week.
 - **Android:** open the link in Chrome, press the menu, then **Add to Home screen**.
 
-The first visit downloads about 12 MB. After that it opens without internet. Your photos and looks are kept only in that browser. The colors are the same as in the installed app.
+The first visit downloads about 13 MB. After that it opens without internet. Your photos and looks are kept only in that browser. Both versions use the same looks.
 
 It needs a browser from 2023 or later (iOS 16.4). This version is for photos. For videos, install the app on a computer:
 
@@ -58,16 +60,17 @@ It cannot be installed on Macs with an Intel processor (before 2020). The browse
 
 1. **Add a photo.** Its light is corrected automatically.
 2. **Pick a look.** There are 12 built-in looks. For your own, press "New look" and add 3-5 examples with the same mood, for example by dragging them in.
-3. **Pick one of the three suggestions.** If you like, write what should change, for example "a bit warmer" or "faces are too dark". The dots on a button show how many of its 4 steps are used.
+3. **Pick one of the three suggestions.** Tap **Warmer** or another quick adjustment to fine-tune it. The dots on a button show how many of its 4 steps are used.
 4. **Compare.** Press "Before / after" and drag the line, or jump to one side with the ← and → keys.
-5. **Save.** You get a new full-size JPEG. "Apply to all" gives all your photos the same setting.
+5. **Save.** You get a new JPEG. "Apply to all" gives all your photos the same setting.
 
 For a good result:
 
 - The examples should share one mood. If one is a blue night and one is a yellow desert, the result ends up in between.
 - One example works, but 3-5 are clearly better.
 - Screenshots are fine, the edges are cut off automatically.
-- JPG, PNG, WebP and RAW files work, for example RAF from Fujifilm. From a RAW file the finished picture is used that the camera put into it, with the colors of the camera. It is often a bit smaller than the RAW itself.
+- JPG, PNG, WebP and many RAW files work, including Fujifilm RAF, DJI DNG and Kodak KDC and DCR. The app uses the camera’s embedded JPEG if its long edge is at least 1,000 pixels. Otherwise it develops the sensor data with LibRaw. Colors may differ from the camera JPEG.
+- Saving always creates a new JPEG. Resolution depends on the embedded preview and device memory. The browser halves both dimensions for sensor images over 50 MP, or over 24 MP on mobile and low-memory devices.
 
 ## Videos (beta)
 

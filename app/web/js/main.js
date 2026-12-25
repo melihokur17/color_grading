@@ -72,7 +72,7 @@ function refresh(duration = TRANSITION.drag) {
   drawExamples();
   $('#undo').disabled = !history.canUndo(active);
   $('#redo').disabled = !history.canRedo(active);
-  for (const k of ['#save', '#apply-all', '#text', '#fine-button', '#remove-photo', '#compare']) $(k).disabled = !s;
+  for (const k of ['#save', '#apply-all', '#fine-button', '#remove-photo', '#compare']) $(k).disabled = !s;
   for (const d of $('#quick-requests').children) d.disabled = !s;
   $('#reset').disabled = !s || same(s.recipe, start());
   strength.disable(!s || s.look === null);
@@ -407,21 +407,19 @@ function say(text) {
   const task = requestQueue.then(() => applyRequest(photo, text));
   requestQueue = task.then(() => {}, () => {});
   task.finally(() => busy('request', false));
-  return task;
 }
 
 async function applyRequest(photo, text) {
   const before = history.now(photo);
-  if (!before) return false;
+  if (!before) return;
   let y;
-  try { y = await api.say(before.recipe, text); } catch (e) { notifyError(e); return false; }
+  try { y = await api.say(before.recipe, text); } catch (e) { notifyError(e); return; }
   // If a slider moved while waiting, that change must not be lost: only the fields the server changed are taken.
   const changed = Object.fromEntries(Object.keys(DEFAULT).filter((a) => y.recipe[a] !== undefined && y.recipe[a] !== before.recipe[a]).map((a) => [a, y.recipe[a]]));
   const s = history.now(photo);
   if (s && Object.keys(changed).length) history.write(photo, { look: s.look, recipe: { ...s.recipe, ...changed } });
   if (photo === active) refresh(TRANSITION.pick);
   if (y.reply) notify(y.reply, { duration: y.understood ? 3500 : 8000 });
-  return y.understood;
 }
 
 async function save() {
@@ -551,7 +549,7 @@ function setupKeys() {
   addEventListener('keydown', (e) => {
     const direction = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (!direction || !stage.comparing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || document.querySelector('dialog[open]')) return;
-    if (e.target.matches?.('input[type=text]') ? e.target.value : byKeyboard && e.target.closest?.('.slider, .suggestions, .look-strip, .film-strip')) return;
+    if (byKeyboard && e.target.closest?.('.slider, .suggestions, .look-strip, .film-strip')) return;
     e.preventDefault();
     e.stopPropagation();
     stage.jump(direction);
@@ -560,15 +558,13 @@ function setupKeys() {
     if (e.key === 'Tab') byKeyboard = true;
     if (document.querySelector('dialog[open]')) return;
     const target = e.target;
-    const typing = target.matches?.('input[type=text]');
     if (e.ctrlKey || e.metaKey) {
       const key = e.key.toLowerCase();
       if (key === 's') { e.preventDefault(); save(); }
-      if (typing && target.value) return;
       if (key === 'z' || key === 'y') { e.preventDefault(); travel(key === 'y' || e.shiftKey ? 1 : -1); }
       return;
     }
-    if (typing || e.altKey) return;
+    if (e.altKey) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       suggestions.move(e.key === 'ArrowLeft' ? -1 : 1);
@@ -598,7 +594,7 @@ function setup() {
   }
 
   for (const link of document.querySelectorAll('.screens a')) link.prepend(icon(link.dataset.icon));
-  for (const [picker, name] of [['#add-photo', 'plus'], ['#compare', 'compare'], ['#undo', 'undo'], ['#redo', 'redo'], ['#request-box button', 'send'], ['#line', 'arrows']]) $(picker).prepend(icon(name));
+  for (const [picker, name] of [['#add-photo', 'plus'], ['#compare', 'compare'], ['#undo', 'undo'], ['#redo', 'redo'], ['#line', 'arrows']]) $(picker).prepend(icon(name));
   $('#fine-button').append(icon('chevron'));
 
   luts = new LutSource(onLut, (text) => notify(text, { duration: 8000, action: { name: 'Try again', run: () => luts.retry() } }));
@@ -660,16 +656,6 @@ function setup() {
     $('#fine').hidden = !open;
     $('#fine-button').setAttribute('aria-expanded', open);
     if (open) $('.fine-head').scrollIntoView({ block: 'start', behavior: 'smooth' });
-  });
-
-  const text = $('#text');
-  text.addEventListener('input', () => { $('#request-box button').disabled = !text.value.trim(); });
-  $('#request-box').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const typed = text.value.trim();
-    if (!typed || !(await say(typed))) return;
-    if (text.value.trim() === typed) text.value = '';
-    $('#request-box button').disabled = !text.value.trim();
   });
 
   fileDrop();

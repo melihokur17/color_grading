@@ -1,5 +1,6 @@
 /** Opening and writing image files with what the browser offers. Images are {data: RGB bytes, width, height}. */
 import { shrinkTo } from './color.js';
+import { sensorImage } from './sensor.js';
 import { pictureIn } from './raw.js';
 
 export class Refused extends Error {} // the sentence is shown to the user
@@ -7,11 +8,17 @@ const MAX_MP = 100;
 
 const sheet = (w, h) => { const c = new OffscreenCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); if (!x) throw new Refused('There is not enough memory for this photo. Close some apps and try again.'); return [c, x]; };
 
-/** RAW files are replaced by the finished picture that the camera put into them. Every other file stays as it is. */
+/** Prefer the camera's rendering when large enough. Decode the sensor only for small or missing previews. */
 export async function develop(file) {
   const j = await pictureIn(file); if (!j) return file;
-  if (Math.max(j.w, j.h) < 1000) throw new Refused('This RAW file only has a very small picture inside. Save it as a JPG first, then add that.');
-  return j.file;
+  if (!j.sensor) return j.file;
+  try {
+    const blob = await sensorImage(j, largest);
+    return new File([await withExif(blob, j.exif)], file.name.replace(/\.[^.]*$/, '.jpg'), { type: 'image/jpeg' });
+  } catch (error) {
+    if (error instanceof Refused) throw error;
+    throw new Refused('Could not develop this RAW file on this device. Try exporting it as a JPEG first.');
+  }
 }
 
 /** The browser turns the photo upright and brings its colors to sRGB. */
