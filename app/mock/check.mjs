@@ -349,6 +349,10 @@ const TESTS = {
     async run(t) {
       const s = await t.page(LAPTOP);
       await s.until('document.querySelector("#app").dataset.screen === "empty"');
+      check('empty editor shows the picker, examples, looks and disabled controls', await s.js(`
+        ['#pick-photo','#example-panel','#look-strip','#settings'].every(k => document.querySelector(k).offsetWidth > 0)
+        && document.querySelector('#save').disabled && document.querySelector('#slider-strength').disabled
+      `));
       const image = (color, name) => `await new Promise((r) => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '${color}'; x.fillRect(0, 0, 300, 200); c.toBlob((b) => r(new File([b], '${name}', { type: 'image/png' }))); })`;
       const drop = (kind, ...d) => s.js(`(async () => { const v = new DataTransfer(); for (const f of [${d.join(',')}]) v.items.add(f); ${kind === 'paste'
         ? 'window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: v, bubbles: true, cancelable: true }))'

@@ -22,9 +22,13 @@ const shown = async () => { const k = await s.spot('#frame'); return q(small(`'d
 try {
   check('no text prompt', await q('!document.querySelector("#request-box")'));
   check('opens empty', await s.until('document.querySelector("#app").dataset.screen === "empty"', 20000)); check('no Videos screen, says that photos stay here', await q('!document.querySelector(".screens")') && (await text('#empty')).includes('Nothing is uploaded')); await shoot('1-empty');
+  check('picker and looks visible before import', await q('document.querySelector("#pick-photo").offsetWidth > 0 && document.querySelector("#look-strip").offsetWidth > 0 && document.querySelector("#save").disabled'));
+  await s.click('.look[data-id="old-film"]');
+  check('can pick a look before import', await q('document.querySelector(".look[aria-pressed=true]")?.dataset.id === "old-film"'));
   check('photo added', await s.files('#photo-file', one).then(() => true), await timed(() => s.until('document.querySelector("#app").dataset.screen === "edit" && !document.querySelector("#save").disabled', 40000))); await s.ready(); await shoot('2-photo');
+  check('first photo uses the chosen look', await q('document.querySelector(".look[aria-pressed=true]")?.dataset.id === "old-film"'));
   await s.until('[...document.querySelectorAll(".look img")].filter((i) => i.src.startsWith("blob:")).length >= 12', 30000); check('looks show the own photo', true);
-  await s.click('.look[data-id="cinema"]'); check('built-in look', true, await timed(() => s.ready())); check('three suggestions', await q('document.querySelectorAll(".suggestion").length') === 3); await shoot('3-look');
+  await s.click('.look[data-id="cinema"]'); check('built-in look', await s.until('document.querySelector(".look[aria-pressed=true]")?.dataset.id === "cinema"'), await timed(() => s.ready())); check('three suggestions', await q('document.querySelectorAll(".suggestion").length') === 3); await shoot('3-look');
   await q('document.querySelector(".look.create").click()'); await wait(300); await s.files('#example-file', example); await s.until('document.querySelector("#look-dialog .example canvas, #look-dialog .example img")'); await shoot('4-new-look');
   await q('document.querySelector("#look-name").value = "My mood"; document.querySelector("#look-name").dispatchEvent(new Event("input", { bubbles: true }))'); await q('document.querySelector("#look-dialog [type=submit]").click()');
   check('new look', true, await timed(() => s.until('!document.querySelector("#look-dialog").open && document.querySelector(".look[aria-pressed=true]")?.textContent.includes("My mood")', 30000))); await s.ready(); await wait(600); await shoot('5-my-look');

@@ -34,6 +34,7 @@ export class LookStrip {
     for (const d of this.node.querySelectorAll('[data-id]')) {
       const cover = this.#cover(d.dataset.id);
       if (cover) d.firstElementChild.replaceWith(el('img', { src: cover, alt: '', draggable: 'false' }));
+      else if (!d.dataset.id) d.firstElementChild.replaceWith(el('span', { class: 'look-icon' }, icon('sun')));
     }
   }
 

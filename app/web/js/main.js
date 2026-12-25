@@ -51,8 +51,9 @@ const scopeOf = (photo, look) => `${photo}|${look}`;
 const findPhoto = (id) => photos.find((f) => f.id === id);
 const now = () => draft ?? (active === null ? null : history.now(active));
 const start = () => ({ ...DEFAULT, ...starts.get(scopeOf(active, now()?.look)) });
-const remember = (name, value) => { try { localStorage.setItem(name, value); } catch { /* not important */ } };
-const remembered = (name) => { try { return localStorage.getItem(name); } catch { return null; } };
+const session = new Map();
+const remember = (name, value) => { try { localStorage.setItem(name, value); } catch { session.set(name, value); } };
+const remembered = (name) => { try { return session.get(name) ?? localStorage.getItem(name); } catch { return session.get(name); } };
 
 function busy(name, open) {
   open ? busySet.add(name) : busySet.delete(name);
@@ -65,10 +66,21 @@ function busy(name, open) {
 /** Makes the screen match the state and asks for a new LUT if needed. Called after every change. */
 function refresh(duration = TRANSITION.drag) {
   const s = now();
-  $('#app').dataset.screen = !ready ? 'loading' : photos.length || uploads.length ? 'edit' : 'empty';
+  const empty = ready && !photos.length && !uploads.length;
+  if (empty && $('#app').dataset.screen !== 'empty') {
+    // Discard the previous photo's suggestions and thumbnails, including Light only.
+    suggestions.draw([]);
+    lookStrip.preview(null);
+    strength.put(DEFAULT.strength);
+    showLevels(DEFAULT);
+    for (const [field, slider] of fineSliders) slider.put(DEFAULT[field]);
+    $('#settings').scrollTop = 0;
+  }
+  $('#app').dataset.screen = !ready ? 'loading' : empty ? 'empty' : 'edit';
   film.draw(photos, active, uploads);
   showUpload();
-  lookStrip.mark(pendingLook !== undefined ? pendingLook : s ? s.look : undefined);
+  const selected = pendingLook !== undefined ? pendingLook : s?.look;
+  lookStrip.mark(empty ? firstLook() : selected);
   drawExamples();
   $('#undo').disabled = !history.canUndo(active);
   $('#redo').disabled = !history.canRedo(active);
@@ -150,9 +162,9 @@ function travel(direction) {
 // ------------------------------------------------------------------ looks and suggestions
 
 function pickLook(look) {
-  if (active === null) return;
-  draft = null;
   remember('last-look', look ?? '');
+  if (active === null) return refresh();
+  draft = null;
   const recipe = history.recipe(active, look);
   if (recipe) {
     pendingLook = undefined;
@@ -388,7 +400,10 @@ function removePhoto(id) {
 
 function clearStage() {
   openSeq++;
-  active = onStage = shownScope = null;
+  active = onStage = shownScope = draft = null;
+  pendingLook = undefined;
+  stage.compare(false);
+  $('#compare').setAttribute('aria-pressed', 'false');
   busy('photo', false);
   busy('suggestions', false);
   player?.close();
@@ -489,7 +504,7 @@ function watchConnection() {
   const warning = $('#warning');
   const write = (text) => { warning.textContent = text; warning.hidden = !text; };
   connection.addEventListener('down', () => write(inBrowser ? 'The app could not be loaded. It tries again by itself, check your internet connection.' : 'The app seems to be closed. It reconnects by itself when it is started on the computer.'));
-  connection.addEventListener('starting', () => write(inBrowser ? 'Getting ready. The first time this downloads about 12 MB.' : 'The app is getting ready, it starts in a moment.'));
+  connection.addEventListener('starting', () => write(inBrowser ? 'Getting ready. The first time this downloads about 13 MB.' : 'The app is getting ready, it starts in a moment.'));
   connection.addEventListener('up', () => {
     write('');
     if (!ready) return loadData();
@@ -603,7 +618,6 @@ function setup() {
   dialog = new LookDialog({
     created: (t) => {
       setLooks([t, ...looks]);
-      remember('last-look', t.id);
       pickLook(t.id);
       notify(t.hint ?? (active === null ? `“${t.name}” is ready. Now add a ${media.word}.` : `“${t.name}” is ready.`), { duration: t.hint ? 9000 : 5000 });
     },
@@ -640,7 +654,6 @@ function setup() {
   if (isVideo) file.accept = 'video/*,.mkv,.mts,.m2ts'; else alsoRaw(file);
   file.addEventListener('change', () => { addPhotos(file.files); file.value = ''; });
   for (const k of ['#add-photo', '#pick-photo']) $(k).addEventListener('click', () => file.click());
-  $('#empty-look').addEventListener('click', () => dialog.create());
   $('#undo').addEventListener('click', () => travel(-1));
   $('#redo').addEventListener('click', () => travel(1));
   $('#save').addEventListener('click', save);
